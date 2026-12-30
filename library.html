@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Academy Library | Prince MHARKY AI</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#08111f;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+main{max-width:850px;margin:30px auto}
+header{
+ background:#111e31;
+ border:1px solid #34435a;
+ border-radius:15px;
+ padding:25px;
+}
+h1,h2{color:#dfb957}
+p{color:#c2ccda;line-height:1.6}
+.module{
+ background:#111e31;
+ border:1px solid #34435a;
+ border-radius:12px;
+ padding:20px;
+ margin-top:18px;
+}
+.module a{
+ display:inline-block;
+ margin-top:10px;
+ color:#dfb957;
+ text-decoration:none;
+}
+button{
+ background:#dfb957;
+ color:#101827;
+ border:0;
+ border-radius:7px;
+ padding:12px 18px;
+ font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+<h1>PRINCE MHARKY AI ACADEMY</h1>
+<h2>Student Learning Library</h2>
+<p>Welcome to your AI Content Creator Blueprint.</p>
+<p id="student">Checking student account...</p>
+</header>
+
+<div id="content">
+<p>Verifying your academy access...</p>
+</div>
+
+</main>
+
+<script type="module">
+import { supabase } from "./config.js";
+
+const content = document.getElementById("content");
+
+async function loadLibrary(){
+
+ const {data:{user},error:authError} =
+ await supabase.auth.getUser();
+
+ if(authError || !user){
+  window.location.replace("login.html");
+  return;
+ }
+
+ const {data:purchases,error} = await supabase
+ .from("purchases")
+ .select("status")
+ .eq("user_id",user.id)
+ .eq("product_code","ai-content-creator-blueprint")
+ .eq("status","paid")
+ .limit(1);
+
+ if(error){
+  content.textContent="Unable to verify academy access.";
+  return;
+ }
+
+ if(!purchases || purchases.length===0){
+  content.innerHTML=`
+   <div class="module">
+    <h2>Access Locked</h2>
+    <p>Your verified purchase is required to access the lessons.</p>
+    <a href="index.html#enroll">Enrollment Information</a>
+   </div>`;
+  return;
+ }
+
+ document.getElementById("student").textContent =
+ "Welcome, "+(user.user_metadata?.full_name || user.email);
+
+ content.innerHTML=`
+  <div class="module">
+   <h2>MODULE 01</h2>
+   <h3>Introduction to AI-Powered Content Creation</h3>
+   <p>Learn the foundations of AI content creation.</p>
+   <p>8 Lessons | Worksheets | Activities</p>
+   <p>Lesson materials coming soon.</p>
+  </div>
+
+  <div class="module">
+   <h2>MODULE 02</h2>
+   <h3>Finding Your Niche and Content Identity</h3>
+   <p>Discover your niche and build your creator identity.</p>
+   <p>8 Lessons | Worksheets | Activities</p>
+   <p>Lesson materials coming soon.</p>
+  </div>
+
+  <div class="module">
+   <h2>MODULE 03</h2>
+   <h3>AI Tools and Creator Workspace</h3>
+   <p>Explore ChatGPT, Claude, Gemini, Google Flow, ElevenLabs, CapCut and Canva.</p>
+   <p>Lessons coming soon.</p>
+  </div>
+
+  <div class="module">
+   <h2>YOUR CREATOR RESOURCES</h2>
+   <p>AI Master Prompts</p>
+   <p>Creator Worksheets</p>
+   <p>Practical Projects</p>
+   <p>Bonus Resources</p>
+  </div>
+ `;
+}
+
+loadLibrary();
+</script>
+
+</body>
+</html>
