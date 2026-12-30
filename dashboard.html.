@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Student Dashboard | Prince MHARKY AI Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif;padding:25px}
+main{max-width:750px;margin:45px auto;background:#111e31;border:1px solid #34435a;border-radius:15px;padding:28px}
+h1,h2{color:#dfb957}
+p{color:#c2ccda;line-height:1.6}
+button,a{display:inline-block;padding:12px 18px;border-radius:7px;font-weight:bold;text-decoration:none}
+button{background:#dfb957;color:#101827;border:0}
+a{color:#dfb957;border:1px solid #dfb957}
+.status{padding:18px;border-radius:10px;background:#08111f;margin:20px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>PRINCE MHARKY AI ACADEMY</h1>
+<h2>Student Dashboard</h2>
+<p id="welcome">Checking your account...</p>
+<div class="status" id="access">
+Please wait while we check your academy access.
+</div>
+<a href="index.html">Academy Homepage</a>
+<button id="logout">Log Out</button>
+</main>
+
+<script type="module">
+import { supabase } from "./config.js";
+
+const welcome = document.getElementById("welcome");
+const access = document.getElementById("access");
+
+async function loadDashboard() {
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError || !user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  welcome.textContent = "Welcome, " +
+    (user.user_metadata?.full_name || user.email) + "!";
+
+  const { data: purchases, error } = await supabase
+    .from("purchases")
+    .select("status, product_code, paid_at")
+    .eq("user_id", user.id)
+    .eq("product_code", "ai-content-creator-blueprint")
+    .eq("status", "paid")
+    .limit(1);
+
+  if (error) {
+    access.textContent =
+      "We could not verify your purchase. Please try again later.";
+    return;
+  }
+
+  if (!purchases || purchases.length === 0) {
+    access.innerHTML = `
+      <h2>Blueprint Access Locked</h2>
+      <p>Your account is active, but we have not found a verified purchase yet.</p>
+      <p>After your ₱999 payment is confirmed, your lifetime access will appear here.</p>
+      <a href="index.html#enroll">View Enrollment Information</a>
+    `;
+    return;
+  }
+
+  access.innerHTML = `
+    <h2>Purchase Verified</h2>
+    <p>Your academy access is active.</p>
+    <p>Lifetime access status: Confirmed</p>
+    <p>Your learning materials will be made available through the secure academy library.</p>
+  `;
+}
+
+document.getElementById("logout").addEventListener("click", async () => {
+  await supabase.auth.signOut();
+  window.location.replace("login.html");
+});
+
+loadDashboard();
+</script>
+</body>
+</html>
