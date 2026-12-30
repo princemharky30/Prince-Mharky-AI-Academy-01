@@ -56,8 +56,11 @@ async function loadDashboard() {
     .limit(1);
 
   if (error) {
+    console.error("Purchase verification error:", error);
+
     access.textContent =
-      "We could not verify your purchase. Please try again later.";
+      "Database Error: " + error.message;
+
     return;
   }
 
