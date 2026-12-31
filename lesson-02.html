@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 02 | Prince MHARKY AI Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#071426;color:#f5f5f5;font-family:Arial,sans-serif;line-height:1.7}
+header{padding:24px 18px;background:#0c1d35;border-bottom:1px solid #b99548}
+main{max-width:850px;margin:25px auto;padding:0 16px}
+h1,h2{color:#e3bd68}
+h1{font-size:25px}
+.lesson{background:#10243e;border:1px solid #293d59;border-radius:12px;padding:20px;margin:18px 0}
+.lesson h2{font-size:20px;margin-top:0}
+.tagalog{border-left:3px solid #d2aa55;padding-left:12px}
+.prompt{white-space:pre-wrap;background:#071426;padding:14px;border-radius:8px;overflow-wrap:anywhere}
+a{display:inline-block;background:#c49b4b;color:#071426;border-radius:7px;padding:11px 16px;text-decoration:none;font-weight:bold;margin-top:10px}
+.muted{color:#b7c3d2}
+</style>
+</head>
+<body>
+<header>
+<strong>PRINCE MHARKY AI ACADEMY</strong>
+<div class="muted">Student Learning Library</div>
+</header>
+<main>
+<a href="library.html">← Back to Library</a>
+<h1>MODULE 02</h1>
+<p class="muted">Finding Your Niche and Content Identity</p>
+<div id="status">Checking your student access...</div>
+<div id="lessons"></div>
+</main>
+<script type="module">
+import { supabase } from "./config.js";
+
+const statusBox=document.getElementById("status");
+const lessonsBox=document.getElementById("lessons");
+
+function addText(parent,tag,value,className=""){
+ const el=document.createElement(tag);
+ el.textContent=value||"";
+ if(className)el.className=className;
+ parent.appendChild(el);
+}
+
+async function loadLessons(){
+ try{
+  const {data:authData,error:authError}=await supabase.auth.getUser();
+  if(authError||!authData.user){
+   statusBox.textContent="Please log in to continue.";
+   const link=document.createElement("a");
+   link.href="login.html";
+   link.textContent="GO TO LOGIN";
+   statusBox.appendChild(link);
+   return;
+  }
+
+  const {data:purchases,error:purchaseError}=await supabase
+   .from("purchases")
+   .select("id")
+   .eq("user_id",authData.user.id)
+   .eq("product_code","ai-content-creator-blueprint")
+   .eq("status","paid")
+   .limit(1);
+
+  if(purchaseError)throw purchaseError;
+
+  if(!purchases||purchases.length===0){
+   statusBox.textContent="Access locked. A verified payment is required to view these lessons.";
+   return;
+  }
+
+  const {data:file,error:fileError}=await supabase
+   .storage.from("academy-lessons")
+   .download("module-02-lessons.json");
+
+  if(fileError)throw fileError;
+
+  const course=JSON.parse(await file.text());
+  statusBox.textContent=course.module||"Your lessons are ready.";
+
+  course.lessons.forEach(lesson=>{
+   const card=document.createElement("section");
+   card.className="lesson";
+
+   addText(card,"h2","Lesson "+String(lesson.number).padStart(2,"0")+" — "+lesson.title);
+   addText(card,"h3","Learning Objective");
+   addText(card,"p",lesson.objective);
+   addText(card,"h3","Lesson");
+   addText(card,"p",lesson.english);
+   addText(card,"h3","Tagalog Explanation");
+   addText(card,"p",lesson.tagalog,"tagalog");
+   addText(card,"h3","Practical Example");
+   addText(card,"p",lesson.example);
+   addText(card,"h3","Activity");
+   addText(card,"p",lesson.activity);
+
+   if(lesson.master_prompt){
+    addText(card,"h3","AI Master Prompt");
+    addText(card,"pre",lesson.master_prompt,"prompt");
+   }
+
+   lessonsBox.appendChild(card);
+  });
+ }catch(error){
+  console.error(error);
+  statusBox.textContent="Unable to load lessons. Please check your connection or contact support.";
+ }
+}
+
+loadLessons();
+</script>
+</body>
+</html>
