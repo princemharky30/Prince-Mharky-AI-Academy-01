@@ -8,12 +8,12 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:Arial,sans-serif;background:#08111f;color:#fff;line-height:1.7}
-header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26344a}
+header{padding:22px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #26344a;flex-wrap:wrap;gap:12px}
 .logo{font-weight:800;color:#d9b45b;letter-spacing:1px}
 nav a{color:#fff;text-decoration:none;margin-left:18px;font-size:14px}
 .hero{text-align:center;padding:85px 20px 70px;background:radial-gradient(ellipse at top,#263653,#08111f 70%)}
 .tag{color:#d9b45b;font-size:13px;letter-spacing:2px;font-weight:bold}
-h1{font-size:clamp(34px,7vw, sixty);font-size:clamp(34px,7vw,60px);line-height:1.15;margin:20px auto;max-width:850px}
+h1{font-size:clamp(34px,7vw,60px);line-height:1.15;margin:20px auto;max-width:850px}
 .gold{color:#d9b45b}
 .hero p{max-width:650px;margin:0 auto 25px;color:#c3ccda}
 .btn{display:inline-block;background:#d9b45b;color:#101827;padding:14px 25px;border-radius:7px;text-decoration:none;font-weight:bold;margin:8px}
@@ -29,12 +29,21 @@ h2{text-align:center;color:#d9b45b;font-size:28px;margin-bottom:28px}
 .amount{font-size:45px;color:#e2c16f;font-weight:bold}
 .small{font-size:13px;color:#aeb9c9}
 footer{text-align:center;border-top:1px solid #26344a;padding:25px;color:#9eabba;font-size:13px}
+@media(max-width:600px){
+ header{justify-content:center;text-align:center}
+ nav a{margin:0 7px}
+}
 </style>
 </head>
 <body>
+
 <header>
 <div class="logo">PRINCE MHARKY AI ACADEMY</div>
-<nav><a href="#about">About</a><a href="#modules">Modules</a><a href="#enroll">Enroll</a></nav>
+<nav>
+<a href="#about">About</a>
+<a href="#modules">Modules</a>
+<a href="#enroll">Enroll</a>
+</nav>
 </header>
 
 <div class="hero">
@@ -46,26 +55,27 @@ footer{text-align:center;border-top:1px solid #26344a;padding:25px;color:#9eabba
 
 <section id="about">
 <h2>ABOUT THE BLUEPRINT</h2>
-<p class="intro">The PRINCE MHARKY AI CONTENT CREATOR BLUEPRINT is a beginner-friendly digital learning program designed to guide aspiring creators through the world of AI-powered content creation with practical lessons, guided activities, and ready-to-use resources.</p>
+<p class="intro">The PRINCE MHARKY AI CONTENT CREATOR BLUEPRINT is a beginner-friendly digital learning program designed to guide aspiring creators through AI-powered content creation with practical lessons, guided activities, and ready-to-use resources.</p>
 </section>
 
 <section id="modules">
 <h2>WHAT'S INSIDE?</h2>
 <div class="cards">
-<div class="card"><h3>01. Introduction to AI</h3><p>Understand AI-powered content creation and learn the foundations of becoming a creator.</p></div>
-<div class="card"><h3>02. Find Your Niche</h3><p>Discover your audience, content identity, brand, and creative direction.</p></div>
-<div class="card"><h3>03. AI Creator Tools</h3><p>Explore ChatGPT, Claude, Google Flow, ElevenLabs, CapCut, and Canva.</p></div>
-<div class="card"><h3>04. Content Strategy</h3><p>Learn to plan content ideas, develop scripts, and build a consistent workflow.</p></div>
-<div class="card"><h3>05. AI Content Production</h3><p>Turn your ideas into engaging videos and digital content.</p></div>
-<div class="card"><h3>06. Creator Growth</h3><p>Understand publishing, audience engagement, and creator development.</p></div>
+<div class="card"><h3>01. Introduction to AI</h3><p>Learn the foundations of AI-powered content creation.</p></div>
+<div class="card"><h3>02. Find Your Niche</h3><p>Discover your audience, content identity, and creative direction.</p></div>
+<div class="card"><h3>03. AI Creator Tools</h3><p>Explore essential AI and creator tools.</p></div>
+<div class="card"><h3>04. Content Strategy</h3><p>Plan ideas, hooks, scripts, and engaging content.</p></div>
+<div class="card"><h3>05. AI Video Production</h3><p>Turn ideas into engaging AI-generated videos.</p></div>
+<div class="card"><h3>06. AI Storytelling</h3><p>Develop scripts, stories, scenes, and continuity.</p></div>
+<div class="card"><h3>07. AI Character Design</h3><p>Create characters and visual reference materials.</p></div>
+<div class="card"><h3>08. AI Master Prompt Library</h3><p>Use ready-to-customize prompts and production commands.</p></div>
 </div>
-<p class="small" style="text-align:center;margin-top:18px">Additional modules and learning resources will be added to the academy as they are completed.</p>
 </section>
 
 <section>
 <h2>WHAT YOU WILL RECEIVE</h2>
 <div class="cards">
-<div class="card"><h3>Complete eBook</h3><p>Structured learning materials and practical explanations.</p></div>
+<div class="card"><h3>Complete Lessons</h3><p>Eight structured learning modules.</p></div>
 <div class="card"><h3>Video Lessons</h3><p>Step-by-step video learning materials.</p></div>
 <div class="card"><h3>AI Master Prompts</h3><p>Ready-to-use prompts for your creative workflow.</p></div>
 <div class="card"><h3>Worksheets & Projects</h3><p>Activities to help you apply what you learn.</p></div>
@@ -77,10 +87,12 @@ footer{text-align:center;border-top:1px solid #26344a;padding:25px;color:#9eabba
 <div class="price">
 <div class="tag">ONE-TIME PAYMENT</div>
 <div class="amount">₱999</div>
-<p>Lifetime access to the complete blueprint after verified purchase.</p>
+<p>Lifetime access to all eight modules after verified purchase.</p>
 <p class="small">Payment options: GCash / Maya</p>
-<a class="btn" href="mailto:YOUR-EMAIL@example.com?subject=AI%20Creator%20Blueprint%20Inquiry">INQUIRE TO ENROLL</a>
-<p class="small">Official online checkout will be connected soon.</p>
+
+<a class="btn" href="register.html">INQUIRE TO ENROLL</a>
+
+<p class="small">Create your student account to begin enrollment.</p>
 </div>
 </section>
 
@@ -89,5 +101,6 @@ footer{text-align:center;border-top:1px solid #26344a;padding:25px;color:#9eabba
 <p>Learn. Create. Grow with AI.</p>
 <p>© 2026 PRINCE MHARKY AI ACADEMY. All rights reserved.</p>
 </footer>
+
 </body>
 </html>
