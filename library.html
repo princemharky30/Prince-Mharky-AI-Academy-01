@@ -1,26 +1,89 @@
 
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Academy Library | Prince MHARKY AI</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif;padding:20px}
-main{max-width:850px;margin:30px auto}
-header,.module{background:#111e31;border:1px solid #34435a;border-radius:15px;padding:22px;margin-bottom:18px}
+
+body{
+ margin:0;
+ background:#08111f;
+ color:white;
+ font-family:Arial,sans-serif;
+ padding:20px;
+}
+
+main{
+ max-width:850px;
+ margin:30px auto;
+}
+
+header,.module{
+ background:#111e31;
+ border:1px solid #34435a;
+ border-radius:15px;
+ padding:22px;
+ margin-bottom:22px;
+}
+
+header{
+ text-align:center;
+ border-color:#b9923f;
+}
+
 h1,h2{color:#dfb957}
 h3{color:#f0cf78}
-p{color:#c2ccda;line-height:1.6}
-.module a{display:inline-block;margin-top:10px;background:#dfb957;color:#101827;padding:12px 18px;border-radius:7px;text-decoration:none;font-weight:bold}
-.module a:hover{background:#f0cf78}
-.resource a{display:inline-block;margin-top:10px;background:#dfb957;color:#101827;padding:12px 18px;border-radius:7px;text-decoration:none;font-weight:bold}
+
+p{
+ color:#c2ccda;
+ line-height:1.6;
+}
+
+.cover{
+ width:100%;
+ aspect-ratio:16/9;
+ object-fit:cover;
+ display:block;
+ border-radius:10px;
+ margin-bottom:18px;
+ border:1px solid #80652e;
+}
+
+.module a{
+ display:inline-block;
+ margin-top:10px;
+ background:#dfb957;
+ color:#101827;
+ padding:12px 18px;
+ border-radius:7px;
+ text-decoration:none;
+ font-weight:bold;
+}
+
+.module a:hover{
+ background:#f0cf78;
+}
+
+.resource{
+ border:1px solid #b9923f;
+}
+
+@media(max-width:600px){
+ body{padding:12px}
+ main{margin:12px auto}
+ header,.module{padding:16px}
+ h1{font-size:23px}
+}
 </style>
 </head>
+
 <body>
 <main>
+
 <header>
 <h1>PRINCE MHARKY AI ACADEMY</h1>
 <h2>Student Learning Library</h2>
@@ -31,6 +94,7 @@ p{color:#c2ccda;line-height:1.6}
 <div id="content">
 <p>Verifying your academy access...</p>
 </div>
+
 </main>
 
 <script type="module">
@@ -76,6 +140,7 @@ async function loadLibrary(){
  content.innerHTML=`
 
  <div class="module">
+ <img class="cover" src="images/module-01.jpg" alt="Module 01 Cover">
  <h2>MODULE 01</h2>
  <h3>Introduction to AI-Powered Content Creation</h3>
  <p>Learn the foundations of AI content creation.</p>
@@ -84,6 +149,7 @@ async function loadLibrary(){
  </div>
 
  <div class="module">
+ <img class="cover" src="images/module-02.jpg" alt="Module 02 Cover">
  <h2>MODULE 02</h2>
  <h3>Finding Your Niche and Content Identity</h3>
  <p>Discover your niche and build your creator identity.</p>
@@ -92,6 +158,7 @@ async function loadLibrary(){
  </div>
 
  <div class="module">
+ <img class="cover" src="images/module-03.jpg" alt="Module 03 Cover">
  <h2>MODULE 03</h2>
  <h3>AI Tools and Creator Workspace</h3>
  <p>Explore ChatGPT, Claude, Gemini, Google Flow, ElevenLabs, CapCut and Canva.</p>
@@ -100,6 +167,7 @@ async function loadLibrary(){
  </div>
 
  <div class="module">
+ <img class="cover" src="images/module-04.jpg" alt="Module 04 Cover">
  <h2>MODULE 04</h2>
  <h3>AI-Powered Content Strategy and Viral Video Creation</h3>
  <p>Learn hooks, storytelling, thumbnails, captions, and audience engagement.</p>
@@ -108,6 +176,7 @@ async function loadLibrary(){
  </div>
 
  <div class="module">
+ <img class="cover" src="images/module-05.jpg" alt="Module 05 Cover">
  <h2>MODULE 05</h2>
  <h3>AI Video Production Mastery</h3>
  <p>Master AI images, video generation, character consistency, voiceovers, prompting, and CapCut editing.</p>
@@ -116,6 +185,7 @@ async function loadLibrary(){
  </div>
 
  <div class="module">
+ <img class="cover" src="images/module-06.jpg" alt="Module 06 Cover">
  <h2>MODULE 06</h2>
  <h3>AI Storytelling, Scriptwriting and Idea Development</h3>
  <p>Learn idea generation, story development, powerful hooks, complete scripts, scene planning, and video production blueprints.</p>
@@ -124,6 +194,7 @@ async function loadLibrary(){
  </div>
 
  <div class="module">
+ <img class="cover" src="images/module-07.jpg" alt="Module 07 Cover">
  <h2>MODULE 07</h2>
  <h3>AI Character Design and Reference Image Creation</h3>
  <p>Learn to design original AI characters, create character bibles, reference sheets, expressions, poses, locations, and maintain visual consistency.</p>
@@ -132,6 +203,7 @@ async function loadLibrary(){
  </div>
 
  <div class="module">
+ <img class="cover" src="images/module-08.jpg" alt="Module 08 Cover">
  <h2>MODULE 08</h2>
  <h3>AI Master Prompt Library and Production Commands</h3>
  <p>Explore ready-to-use prompts for 2D cartoon, stickman, Roblox-inspired, 3D animation, sketch, cinematic storytelling, podcast, drama series, and Google Flow.</p>
@@ -154,12 +226,6 @@ async function loadLibrary(){
 
 loadLibrary();
 </script>
+
 </body>
 </html>
-
-
-loadLibrary();
-</script>
-</body>
-</html>
-
