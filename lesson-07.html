@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 07 | Prince MHARKY AI Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#08111f;color:white;font-family:Arial,sans-serif}
+main{max-width:900px;margin:25px auto}
+header,.lesson{background:#111e31;border:1px solid #34435a;border-radius:14px;padding:22px;margin-bottom:18px}
+h1,h2{color:#dfb957}
+h3{color:#f0cf78}
+p{color:#d0d8e5;line-height:1.8;white-space:pre-wrap}
+.lesson-number{color:#dfb957;font-weight:bold}
+.back{color:#dfb957;text-decoration:none}
+</style>
+</head>
+<body>
+<main>
+<header>
+<a class="back" href="library.html">← BACK TO LIBRARY</a>
+<h1>PRINCE MHARKY AI ACADEMY</h1>
+<h2>MODULE 07</h2>
+<h3>AI Character Design and Reference Image Creation</h3>
+<p>Learn how to design original characters, create reference images, and maintain visual consistency across AI projects.</p>
+<p id="status">Verifying your academy access...</p>
+</header>
+<div id="content"></div>
+</main>
+
+<script type="module">
+import { supabase } from "./config.js";
+
+const content=document.getElementById("content");
+const statusText=document.getElementById("status");
+
+async function loadLessons(){
+
+ const {data:{user},error:authError}=await supabase.auth.getUser();
+
+ if(authError||!user){
+  window.location.replace("login.html");
+  return;
+ }
+
+ const {data:purchases,error}=await supabase
+ .from("purchases")
+ .select("status")
+ .eq("user_id",user.id)
+ .eq("product_code","ai-content-creator-blueprint")
+ .eq("status","paid")
+ .limit(1);
+
+ if(error){
+  statusText.textContent="Unable to verify academy access.";
+  return;
+ }
+
+ if(!purchases||purchases.length===0){
+  statusText.textContent="Access is locked. Verified purchase required.";
+  return;
+ }
+
+ statusText.textContent="Access verified. Welcome to Module 07!";
+
+ const {data:fileData,error:fileError}=await supabase
+ .storage
+ .from("academy-lessons")
+ .download("module-07-lessons.json");
+
+ if(fileError){
+  content.textContent="Unable to load lessons. Please check the uploaded JSON file.";
+  return;
+ }
+
+ try{
+  const moduleData=JSON.parse(await fileData.text());
+  const lessons=moduleData.lessons;
+
+  if(!Array.isArray(lessons)){
+   throw new Error("Lessons data is invalid.");
+  }
+
+  lessons.forEach(lesson=>{
+   const card=document.createElement("section");
+   card.className="lesson";
+
+   const number=document.createElement("p");
+   number.className="lesson-number";
+   number.textContent="LESSON "+String(lesson.number).padStart(2,"0");
+
+   const title=document.createElement("h2");
+   title.textContent=lesson.title;
+   card.append(number,title);
+
+   const fields=[
+    ["Objective",lesson.objective],
+    ["English Lesson",lesson.english],
+    ["Tagalog Explanation",lesson.tagalog],
+    ["Practical Example",lesson.example],
+    ["Student Activity",lesson.activity],
+    ["AI Master Prompt",lesson.master_prompt]
+   ];
+
+   fields.forEach(([label,value])=>{
+    const heading=document.createElement("h3");
+    heading.textContent=label;
+
+    const paragraph=document.createElement("p");
+    paragraph.textContent=value||"Content coming soon.";
+
+    card.append(heading,paragraph);
+   });
+
+   content.append(card);
+  });
+
+ }catch(err){
+  content.textContent="Unable to display lessons. Please check the JSON format.";
+  console.error(err);
+ }
+}
+
+loadLessons();
+</script>
+</body>
+</html>
