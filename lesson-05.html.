@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 05 | Prince MHARKY AI Academy</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:20px;
+ background:#08111f;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+main{max-width:850px;margin:30px auto}
+header,.lesson{
+ background:#111e31;
+ border:1px solid #34435a;
+ border-radius:12px;
+ padding:20px;
+ margin-bottom:18px;
+}
+h1,h2{color:#dfb957}
+h3{color:#f0cf78}
+p{color:#cbd5e1;line-height:1.7;white-space:pre-wrap}
+button{
+ background:#dfb957;
+ color:#101827;
+ border:0;
+ padding:12px 18px;
+ border-radius:7px;
+ font-weight:bold;
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>PRINCE MHARKY AI ACADEMY</h1>
+<h2>MODULE 05 — AI Video Production Mastery</h2>
+<p id="status">Verifying student access...</p>
+</header>
+<div id="lessons"></div>
+</main>
+
+<script type="module">
+import { supabase } from "./config.js";
+
+const status = document.getElementById("status");
+const container = document.getElementById("lessons");
+
+async function loadLessons(){
+ try{
+  const {data:{user},error:authError} =
+   await supabase.auth.getUser();
+
+  if(authError || !user){
+   window.location.replace("login.html");
+   return;
+  }
+
+  const {data:purchases,error} = await supabase
+   .from("purchases")
+   .select("status")
+   .eq("user_id",user.id)
+   .eq("product_code","ai-content-creator-blueprint")
+   .eq("status","paid")
+   .limit(1);
+
+  if(error) throw error;
+
+  if(!purchases || purchases.length===0){
+   status.textContent="Access denied. Verified purchase required.";
+   return;
+  }
+
+  status.textContent="Access verified. Welcome to Module 05!";
+
+  const {data:file,error:fileError} = await supabase
+   .storage
+   .from("academy-lessons")
+   .download("module-05-lessons.json");
+
+  if(fileError) throw fileError;
+
+  const moduleData = JSON.parse(await file.text());
+  const lessons = moduleData.lessons;
+
+  if(!Array.isArray(lessons)){
+   throw new Error("Lesson data format is incorrect.");
+  }
+
+  lessons.forEach(lesson=>{
+   const card=document.createElement("section");
+   card.className="lesson";
+
+   const heading=document.createElement("h2");
+   heading.textContent="LESSON "+lesson.number;
+
+   const title=document.createElement("h3");
+   title.textContent=lesson.title;
+
+   card.append(heading,title);
+
+   const fields=[
+    ["Learning Objective",lesson.objective],
+    ["English Lesson",lesson.english],
+    ["Tagalog Explanation",lesson.tagalog],
+    ["Practical Example",lesson.example],
+    ["Student Activity",lesson.activity],
+    ["AI Master Prompt",lesson.master_prompt]
+   ];
+
+   fields.forEach(([label,value])=>{
+    const h=document.createElement("h3");
+    h.textContent=label;
+
+    const p=document.createElement("p");
+    p.textContent=value || "";
+
+    card.append(h,p);
+   });
+
+   container.append(card);
+  });
+
+ }catch(error){
+  status.textContent="Unable to load lessons: "+error.message;
+ }
+}
+
+loadLessons();
+</script>
+</body>
+</html>
