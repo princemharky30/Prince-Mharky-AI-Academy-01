@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 03 | Prince MHARKY AI Academy</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ padding:20px;
+ background:#08111f;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+main{max-width:850px;margin:25px auto}
+header,.lesson{
+ background:#111e31;
+ border:1px solid #34435a;
+ border-radius:12px;
+ padding:20px;
+ margin-bottom:18px;
+}
+h1,h2{color:#dfb957}
+h3{color:#f1d58b}
+p{color:#cbd5e1;line-height:1.7}
+button{
+ background:#dfb957;
+ color:#101827;
+ border:0;
+ padding:12px 16px;
+ border-radius:7px;
+ font-weight:bold;
+ margin:6px 5px 6px 0;
+ cursor:pointer;
+}
+#status{color:#dfb957}
+</style>
+</head>
+
+<body>
+<main>
+
+<header>
+<h1>PRINCE MHARKY AI ACADEMY</h1>
+<h2>MODULE 03</h2>
+<p>AI Tools and Creator Workspace</p>
+<p id="status">Verifying your academy access...</p>
+</header>
+
+<div id="lessons"></div>
+
+</main>
+
+<script type="module">
+import { supabase } from "./config.js";
+
+const container = document.getElementById("lessons");
+const statusText = document.getElementById("status");
+
+async function loadLessons(){
+
+ const {data:{user},error:authError} =
+ await supabase.auth.getUser();
+
+ if(authError || !user){
+  window.location.replace("login.html");
+  return;
+ }
+
+ const {data:purchases,error} = await supabase
+  .from("purchases")
+  .select("id")
+  .eq("user_id",user.id)
+  .eq("product_code","ai-content-creator-blueprint")
+  .eq("status","paid")
+  .limit(1);
+
+ if(error || !purchases || purchases.length===0){
+  statusText.textContent="Access locked.";
+  container.textContent=
+   "A verified payment is required to view these lessons.";
+  return;
+ }
+
+ statusText.textContent="Access verified. Welcome to Module 03!";
+
+ const {data:file,error:fileError} = await supabase
+  .storage
+  .from("academy-lessons")
+  .download("module-03-lessons.json");
+
+ if(fileError || !file){
+  container.textContent=
+   "Unable to load lessons. Please check the lesson file in Supabase Storage.";
+  return;
+ }
+
+ let lessons;
+
+ try{
+  lessons = JSON.parse(await file.text());
+ }catch(e){
+  container.textContent="The lesson file could not be read.";
+  return;
+ }
+
+ container.replaceChildren();
+
+ lessons.forEach((lesson,index)=>{
+
+  const section=document.createElement("section");
+  section.className="lesson";
+
+  const title=document.createElement("h2");
+  title.textContent="Lesson "+(index+1)+": "+lesson.title;
+  section.appendChild(title);
+
+  const fields=[
+   ["Lesson",lesson.lesson],
+   ["Tagalog Explanation",lesson.tagalog_explanation],
+   ["Practical Example",lesson.practical_example],
+   ["Activity",lesson.activity],
+   ["AI Master Prompt",lesson.ai_master_prompt]
+  ];
+
+  fields.forEach(([heading,value])=>{
+   if(!value)return;
+
+   const h=document.createElement("h3");
+   h.textContent=heading;
+
+   const p=document.createElement("p");
+   p.textContent=value;
+
+   section.appendChild(h);
+   section.appendChild(p);
+  });
+
+  container.appendChild(section);
+ });
+
+}
+
+loadLessons();
+</script>
+
+</body>
+</html>
