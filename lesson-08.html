@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 08 | Prince MHARKY AI Academy</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#08111f;color:white;font-family:Arial,sans-serif}
+main{max-width:850px;margin:25px auto}
+header,.lesson{background:#111e31;border:1px solid #34435a;border-radius:14px;padding:22px;margin-bottom:18px}
+h1,h2{color:#dfb957}
+h3{color:#f0cf78}
+p{color:#d0d8e5;line-height:1.7;white-space:pre-wrap}
+button{background:#dfb957;color:#101827;border:0;padding:12px 16px;border-radius:7px;font-weight:bold;cursor:pointer;margin-top:10px}
+#status{color:#f0cf78}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>MODULE 08</h1>
+<h2>AI Master Prompt Library and Production Commands</h2>
+<p id="status">Verifying academy access...</p>
+</header>
+<div id="lessons"></div>
+</main>
+
+<script type="module">
+import { supabase } from "./config.js";
+
+const status=document.getElementById("status");
+const container=document.getElementById("lessons");
+
+async function loadLessons(){
+ try{
+  const {data:{user},error:authError}=await supabase.auth.getUser();
+
+  if(authError||!user){
+   window.location.replace("login.html");
+   return;
+  }
+
+  const {data:purchases,error}=await supabase
+   .from("purchases")
+   .select("status")
+   .eq("user_id",user.id)
+   .eq("product_code","ai-content-creator-blueprint")
+   .eq("status","paid")
+   .limit(1);
+
+  if(error) throw error;
+
+  if(!purchases||purchases.length===0){
+   status.textContent="Access locked. Verified purchase required.";
+   return;
+  }
+
+  const {data:moduleData,error:downloadError}=await supabase
+   .storage
+   .from("academy-lessons")
+   .download("module-08-lessons.json");
+
+  if(downloadError) throw downloadError;
+
+  const text=await moduleData.text();
+  const parsed=JSON.parse(text);
+  const lessons=parsed.lessons;
+
+  if(!Array.isArray(lessons)) throw new Error("Invalid lesson data.");
+
+  status.textContent="Access verified. Welcome to Module 08!";
+
+  lessons.forEach(lesson=>{
+   const card=document.createElement("section");
+   card.className="lesson";
+
+   const title=document.createElement("h2");
+   title.textContent="LESSON "+lesson.number;
+
+   const heading=document.createElement("h3");
+   heading.textContent=lesson.title;
+
+   card.append(title,heading);
+
+   const fields=[
+    ["Objective",lesson.objective],
+    ["English Lesson",lesson.english],
+    ["Tagalog Explanation",lesson.tagalog],
+    ["Practical Example",lesson.example],
+    ["Student Activity",lesson.activity],
+    ["AI Master Prompt",lesson.master_prompt]
+   ];
+
+   fields.forEach(([label,value])=>{
+    if(!value)return;
+
+    const section=document.createElement("div");
+    const h=document.createElement("h3");
+    h.textContent=label;
+
+    const p=document.createElement("p");
+    p.textContent=value;
+
+    section.append(h,p);
+
+    if(label==="AI Master Prompt"){
+     const copy=document.createElement("button");
+     copy.textContent="COPY MASTER PROMPT";
+
+     copy.addEventListener("click",async()=>{
+      try{
+       await navigator.clipboard.writeText(value);
+       copy.textContent="COPIED!";
+       setTimeout(()=>copy.textContent="COPY MASTER PROMPT",1800);
+      }catch(e){
+       copy.textContent="Copy unavailable — select the prompt text.";
+      }
+     });
+
+     section.append(copy);
+    }
+
+    card.append(section);
+   });
+
+   container.append(card);
+  });
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Unable to load lessons. Please check your access and Storage setup.";
+ }
+}
+
+loadLessons();
+</script>
+</body>
+</html>
