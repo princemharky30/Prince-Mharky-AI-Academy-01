@@ -8,6 +8,7 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
  margin:0;
  background:#08111f;
@@ -15,15 +16,28 @@ body{
  font-family:Arial,sans-serif;
  padding:20px;
 }
-main{max-width:850px;margin:30px auto}
+
+main{
+ max-width:850px;
+ margin:30px auto;
+}
+
 header{
  background:#111e31;
  border:1px solid #34435a;
  border-radius:15px;
  padding:25px;
 }
+
 h1,h2{color:#dfb957}
-p{color:#c2ccda;line-height:1.6}
+
+h3{color:#f0cf78}
+
+p{
+ color:#c2ccda;
+ line-height:1.6;
+}
+
 .module{
  background:#111e31;
  border:1px solid #34435a;
@@ -31,6 +45,7 @@ p{color:#c2ccda;line-height:1.6}
  padding:20px;
  margin-top:18px;
 }
+
 .module a{
  display:inline-block;
  margin-top:10px;
@@ -40,6 +55,10 @@ p{color:#c2ccda;line-height:1.6}
  border-radius:7px;
  text-decoration:none;
  font-weight:bold;
+}
+
+.module a:hover{
+ background:#f0cf78;
 }
 </style>
 </head>
@@ -76,12 +95,12 @@ async function loadLibrary(){
  }
 
  const {data:purchases,error} = await supabase
- .from("purchases")
- .select("status")
- .eq("user_id",user.id)
- .eq("product_code","ai-content-creator-blueprint")
- .eq("status","paid")
- .limit(1);
+  .from("purchases")
+  .select("status")
+  .eq("user_id",user.id)
+  .eq("product_code","ai-content-creator-blueprint")
+  .eq("status","paid")
+  .limit(1);
 
  if(error){
   content.textContent="Unable to verify academy access.";
@@ -102,6 +121,7 @@ async function loadLibrary(){
  "Welcome, "+(user.user_metadata?.full_name || user.email);
 
  content.innerHTML=`
+
   <div class="module">
    <h2>MODULE 01</h2>
    <h3>Introduction to AI-Powered Content Creation</h3>
@@ -122,21 +142,34 @@ async function loadLibrary(){
    <h2>MODULE 03</h2>
    <h3>AI Tools and Creator Workspace</h3>
    <p>Explore ChatGPT, Claude, Gemini, Google Flow, ElevenLabs, CapCut and Canva.</p>
+   <p>8 Lessons | Worksheets | Activities</p>
    <a href="lesson-03.html">START MODULE 03 →</a>
   </div>
 
   <div class="module">
-  <h2>MODULE 04</h2>
-  <h3>AI-Powered Content Strategy and Viral Video Creation</h3>
-  <p>Learn hooks, storytelling, thumbnails, captions, and audience engagement.</p>
-  <p>8 Lessons | Activities | AI Master Prompts</p>
-  <a href="lesson-04.html">START MODULE 04 →</a>
-</div>
+   <h2>MODULE 04</h2>
+   <h3>AI-Powered Content Strategy and Viral Video Creation</h3>
+   <p>Learn hooks, storytelling, thumbnails, captions, and audience engagement.</p>
+   <p>8 Lessons | Activities | AI Master Prompts</p>
+   <a href="lesson-04.html">START MODULE 04 →</a>
+  </div>
+
+  <div class="module">
+   <h2>MODULE 05</h2>
+   <h3>AI Video Production Mastery</h3>
+   <p>Master AI images, video generation, character consistency, voiceovers, prompting, and CapCut editing.</p>
+   <p>8 Lessons | Activities | AI Master Prompts</p>
+   <a href="lesson-05.html">START MODULE 05 →</a>
+  </div>
+
+  <div class="module">
+   <h2>YOUR CREATOR RESOURCES</h2>
    <p>AI Master Prompts</p>
    <p>Creator Worksheets</p>
    <p>Practical Projects</p>
    <p>Bonus Resources</p>
   </div>
+
  `;
 }
 
