@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Creator Resources | Prince MHARKY AI</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;padding:25px;
+ background:#08111f;color:white;
+ font-family:Arial,sans-serif;
+}
+main{max-width:850px;margin:35px auto}
+h1{color:#d8b45b}
+.card{
+ background:#111e30;border:1px solid #34445a;
+ border-radius:14px;padding:22px;margin-top:20px;
+}
+button{
+ background:#d8b45b;color:#08111f;
+ border:0;border-radius:8px;padding:13px 20px;
+ font-weight:bold;cursor:pointer;
+}
+a{color:#d8b45b}
+#status{color:#cbd5e1;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+<h1>PRINCE MHARKY AI</h1>
+<h2>Creator Resources Library</h2>
+<p>Premium AI tools and resources for content creators.</p>
+
+<div class="card">
+<h3>Claude Creator Skills Pack</h3>
+<p>8 specialized Claude Skills for AI video production, animation, storytelling, character design and Google Flow.</p>
+<button id="downloadBtn" onclick="downloadSkills()">
+DOWNLOAD CLAUDE SKILLS ZIP
+</button>
+<p id="status">Checking your account...</p>
+</div>
+
+<p><a href="library.html">← Back to Academy Library</a></p>
+</main>
+
+<script>
+const client = window.supabase.createClient(
+  window.SUPABASE_URL,
+  window.SUPABASE_ANON_KEY
+);
+
+async function checkAccess(){
+ const {data:{user},error} = await client.auth.getUser();
+
+ if(error || !user){
+  document.getElementById("status").textContent =
+   "Please log in to access your resources.";
+  document.getElementById("downloadBtn").disabled = true;
+  return;
+ }
+
+ const {data,error:purchaseError} = await client
+  .from("purchases")
+  .select("id")
+  .eq("user_id",user.id)
+  .eq("product_code","ai-content-creator-blueprint")
+  .eq("status","paid")
+  .limit(1);
+
+ if(purchaseError || !data || data.length===0){
+  document.getElementById("status").textContent =
+   "Verified paid student access is required.";
+  document.getElementById("downloadBtn").disabled = true;
+  return;
+ }
+
+ document.getElementById("status").textContent =
+  "Access verified. Your Claude Skills Pack is ready.";
+}
+
+async function downloadSkills(){
+ const btn = document.getElementById("downloadBtn");
+ const status = document.getElementById("status");
+
+ btn.disabled = true;
+ status.textContent = "Preparing your download...";
+
+ try{
+  const {data,error} = await client.storage
+   .from("academy-resources")
+   .download("PRINCE_MHARKY_CLAUDE_CREATOR_SKILLS_PACK.zip");
+
+  if(error) throw error;
+
+  const url = URL.createObjectURL(data);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "PRINCE_MHARKY_CLAUDE_CREATOR_SKILLS_PACK.zip";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+
+  status.textContent = "Download started!";
+ }catch(error){
+  status.textContent = "Download failed: " + error.message;
+ }finally{
+  btn.disabled = false;
+ }
+}
+
+checkAccess();
+</script>
+</body>
+</html>
