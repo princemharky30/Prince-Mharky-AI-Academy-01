@@ -99,12 +99,17 @@ async function loadLessons(){
 
  let lessons;
 
- try{
-  lessons = JSON.parse(await file.text());
- }catch(e){
+try{
+  const moduleData = JSON.parse(await file.text());
+  lessons = moduleData.lessons;
+
+  if(!Array.isArray(lessons)){
+    throw new Error("Lessons not found");
+  }
+}catch(e){
   container.textContent="The lesson file could not be read.";
   return;
- }
+}
 
  container.replaceChildren();
 
@@ -118,12 +123,13 @@ async function loadLessons(){
   section.appendChild(title);
 
   const fields=[
-   ["Lesson",lesson.lesson],
-   ["Tagalog Explanation",lesson.tagalog_explanation],
-   ["Practical Example",lesson.practical_example],
+   ["Lesson",lesson.english],
+   ["Tagalog Explanation",lesson.tagalog],
+   ["Objective",lesson.objective],
+   ["Practical Example",lesson.example],
    ["Activity",lesson.activity],
-   ["AI Master Prompt",lesson.ai_master_prompt]
-  ];
+   ["AI Master Prompt",lesson.master_prompt]
+];
 
   fields.forEach(([heading,value])=>{
    if(!value)return;
