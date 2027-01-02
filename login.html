@@ -1,44 +1,136 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Login | Prince MHARKY AI Academy</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#08111f;color:white;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{width:100%;max-width:430px;background:#111e31;border:1px solid #34435a;border-radius:16px;padding:30px}
-h1{color:#dfb957;text-align:center;font-size:24px}
-p{text-align:center;color:#bdc8d8}
-label{display:block;margin:17px 0 7px}
-input{width:100%;padding:14px;border-radius:7px;border:1px solid #526078;background:#08111f;color:white;font-size:16px}
-button{width:100%;padding:15px;margin-top:22px;background:#dfb957;color:#101827;border:0;border-radius:7px;font-weight:bold;font-size:16px}
-a{color:#dfb957}
-#message{overflow-wrap:anywhere;font-size:14px}
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #08111f;
+  color: white;
+  font-family: Arial, sans-serif;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.card {
+  width: 100%;
+  max-width: 430px;
+  background: #111e31;
+  border: 1px solid #34435a;
+  border-radius: 16px;
+  padding: 30px;
+}
+
+h1 {
+  color: #dfb957;
+  text-align: center;
+  font-size: 24px;
+}
+
+p {
+  text-align: center;
+  color: #bdc8d8;
+}
+
+label {
+  display: block;
+  margin: 17px 0 7px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 7px;
+  border: 1px solid #526078;
+  background: #08111f;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 22px;
+  background: #dfb957;
+  color: #101827;
+  border: 0;
+  border-radius: 7px;
+  font-weight: bold;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+a {
+  color: #dfb957;
+}
+
+#message {
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.5;
+}
 </style>
 </head>
+
 <body>
+
 <div class="card">
+
 <h1>PRINCE MHARKY AI ACADEMY</h1>
 <p>Student Login</p>
 
 <form id="loginForm">
-<label>Email Address</label>
-<input id="email" type="email" required>
 
-<label>Password</label>
-<input id="password" type="password" required>
+<label for="email">Email Address</label>
+<input
+  id="email"
+  type="email"
+  autocomplete="email"
+  required
+>
 
-<button id="loginBtn" type="submit">LOG IN</button>
+<label for="password">Password</label>
+<input
+  id="password"
+  type="password"
+  autocomplete="current-password"
+  required
+>
+
+<button id="loginBtn" type="submit">
+LOG IN
+</button>
+
 </form>
 
 <p id="message" role="status"></p>
-<p><a href="register.html">Create an account</a></p>
-<p><a href="index.html">Back to Homepage</a></p>
+
+<p>
+<a href="register.html">Create an account</a>
+</p>
+
+<p>
+<a href="index.html">Back to Homepage</a>
+</p>
+
 </div>
 
 <script type="module">
+
 import { supabase } from "./config.js";
 
 const form = document.getElementById("loginForm");
@@ -46,27 +138,59 @@ const message = document.getElementById("message");
 const button = document.getElementById("loginBtn");
 
 form.addEventListener("submit", async (event) => {
+
   event.preventDefault();
+
   button.disabled = true;
   message.textContent = "Logging in...";
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
+  try {
 
-  const { error } = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
+    const email = document
+      .getElementById("email")
+      .value.trim();
 
-  button.disabled = false;
+    const password = document
+      .getElementById("password")
+      .value;
 
-  if (error) {
-    message.textContent = error.message;
-    return;
+    const { data, error } =
+      await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+
+    if (error) {
+      throw error;
+    }
+
+    if (!data.session) {
+      throw new Error(
+        "Login succeeded but no active session was created."
+      );
+    }
+
+    message.textContent =
+      "Login successful. Opening dashboard...";
+
+    window.location.replace("./dashboard.html");
+
+  } catch (error) {
+
+    console.error("Login error:", error);
+
+    message.textContent =
+      "Login failed: " + error.message;
+
+  } finally {
+
+    button.disabled = false;
+
   }
 
-  window.location.href = "./dashboard.html";
 });
+
 </script>
+
 </body>
 </html>
