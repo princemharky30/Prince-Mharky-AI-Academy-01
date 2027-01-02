@@ -9,22 +9,12 @@
 <script src="config.js"></script>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;padding:25px;
- background:#08111f;color:white;
- font-family:Arial,sans-serif;
-}
+body{margin:0;padding:25px;background:#08111f;color:white;font-family:Arial,sans-serif}
 main{max-width:850px;margin:35px auto}
 h1{color:#d8b45b}
-.card{
- background:#111e30;border:1px solid #34445a;
- border-radius:14px;padding:22px;margin-top:20px;
-}
-button{
- background:#d8b45b;color:#08111f;
- border:0;border-radius:8px;padding:13px 20px;
- font-weight:bold;cursor:pointer;
-}
+.card{background:#111e30;border:1px solid #34445a;border-radius:14px;padding:22px;margin-top:20px}
+button{background:#d8b45b;color:#08111f;border:0;border-radius:8px;padding:13px 20px;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
 a{color:#d8b45b}
 #status{color:#cbd5e1;line-height:1.6}
 </style>
@@ -38,7 +28,7 @@ a{color:#d8b45b}
 <div class="card">
 <h3>Claude Creator Skills Pack</h3>
 <p>8 specialized Claude Skills for AI video production, animation, storytelling, character design and Google Flow.</p>
-<button id="downloadBtn" onclick="downloadSkills()">
+<button id="downloadBtn" onclick="downloadSkills()" disabled>
 DOWNLOAD CLAUDE SKILLS ZIP
 </button>
 <p id="status">Checking your account...</p>
@@ -54,32 +44,34 @@ window.academyClient = window.supabase.createClient(
 );
 
 async function checkAccess(){
- const {data:{user},error} = await client.auth.getUser();
+ const {data:{user},error} =
+  await window.academyClient.auth.getUser();
 
  if(error || !user){
   document.getElementById("status").textContent =
    "Please log in to access your resources.";
-  document.getElementById("downloadBtn").disabled = true;
   return;
  }
 
- const {data,error:purchaseError} = await client
-  .from("purchases")
-  .select("id")
-  .eq("user_id",user.id)
-  .eq("product_code","ai-content-creator-blueprint")
-  .eq("status","paid")
-  .limit(1);
+ const {data,error:purchaseError} =
+  await window.academyClient
+   .from("purchases")
+   .select("id")
+   .eq("user_id",user.id)
+   .eq("product_code","ai-content-creator-blueprint")
+   .eq("status","paid")
+   .limit(1);
 
  if(purchaseError || !data || data.length===0){
   document.getElementById("status").textContent =
    "Verified paid student access is required.";
-  document.getElementById("downloadBtn").disabled = true;
   return;
  }
 
  document.getElementById("status").textContent =
   "Access verified. Your Claude Skills Pack is ready.";
+
+ document.getElementById("downloadBtn").disabled = false;
 }
 
 async function downloadSkills(){
@@ -90,9 +82,10 @@ async function downloadSkills(){
  status.textContent = "Preparing your download...";
 
  try{
-  const {data,error} = await client.storage
-   .from("academy-resources")
-   .download("PRINCE_MHARKY_CLAUDE_CREATOR_SKILLS_PACK.zip");
+  const {data,error} =
+   await window.academyClient.storage
+    .from("academy-resources")
+    .download("PRINCE_MHARKY_CLAUDE_CREATOR_SKILLS_PACK.zip");
 
   if(error) throw error;
 
@@ -103,9 +96,10 @@ async function downloadSkills(){
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
 
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
   status.textContent = "Download started!";
+
  }catch(error){
   status.textContent = "Download failed: " + error.message;
  }finally{
