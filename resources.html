@@ -5,8 +5,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Creator Resources | Prince MHARKY AI</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="config.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;padding:25px;background:#08111f;color:white;font-family:Arial,sans-serif}
@@ -28,33 +26,33 @@ a{color:#d8b45b}
 <div class="card">
 <h3>Claude Creator Skills Pack</h3>
 <p>8 specialized Claude Skills for AI video production, animation, storytelling, character design and Google Flow.</p>
-<button id="downloadBtn" onclick="downloadSkills()" disabled>
+<button id="downloadBtn" disabled>
 DOWNLOAD CLAUDE SKILLS ZIP
 </button>
-<p id="status">Checking your account...</p>
+<p id="status">Connecting to your account...</p>
 </div>
 
 <p><a href="library.html">← Back to Academy Library</a></p>
 </main>
 
-<script>
-window.academyClient = window.supabase.createClient(
-  window.SUPABASE_URL,
-  window.SUPABASE_ANON_KEY
-);
+<script type="module">
+import { supabase } from "./config.js";
+
+const btn = document.getElementById("downloadBtn");
+const status = document.getElementById("status");
 
 async function checkAccess(){
- const {data:{user},error} =
-  await window.academyClient.auth.getUser();
+ try {
+  const {data:{user},error} = await supabase.auth.getUser();
 
- if(error || !user){
-  document.getElementById("status").textContent =
-   "Please log in to access your resources.";
-  return;
- }
+  if(error) throw error;
 
- const {data,error:purchaseError} =
-  await window.academyClient
+  if(!user){
+   status.textContent = "Please log in to access your resources.";
+   return;
+  }
+
+  const {data,error:purchaseError} = await supabase
    .from("purchases")
    .select("id")
    .eq("user_id",user.id)
@@ -62,30 +60,29 @@ async function checkAccess(){
    .eq("status","paid")
    .limit(1);
 
- if(purchaseError || !data || data.length===0){
-  document.getElementById("status").textContent =
-   "Verified paid student access is required.";
-  return;
+  if(purchaseError) throw purchaseError;
+
+  if(!data || data.length === 0){
+   status.textContent = "Verified paid student access is required.";
+   return;
+  }
+
+  status.textContent = "Access verified. Your Claude Skills Pack is ready.";
+  btn.disabled = false;
+
+ } catch(error) {
+  status.textContent = "Connection error: " + error.message;
  }
-
- document.getElementById("status").textContent =
-  "Access verified. Your Claude Skills Pack is ready.";
-
- document.getElementById("downloadBtn").disabled = false;
 }
 
 async function downloadSkills(){
- const btn = document.getElementById("downloadBtn");
- const status = document.getElementById("status");
-
  btn.disabled = true;
  status.textContent = "Preparing your download...";
 
- try{
-  const {data,error} =
-   await window.academyClient.storage
-    .from("academy-resources")
-    .download("PRINCE_MHARKY_CLAUDE_CREATOR_SKILLS_PACK.zip");
+ try {
+  const {data,error} = await supabase.storage
+   .from("academy-resources")
+   .download("PRINCE_MHARKY_CLAUDE_CREATOR_SKILLS_PACK.zip");
 
   if(error) throw error;
 
@@ -97,16 +94,17 @@ async function downloadSkills(){
   link.click();
   link.remove();
 
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  setTimeout(() => URL.revokeObjectURL(url),60000);
   status.textContent = "Download started!";
 
- }catch(error){
+ } catch(error) {
   status.textContent = "Download failed: " + error.message;
- }finally{
+ } finally {
   btn.disabled = false;
  }
 }
 
+btn.addEventListener("click",downloadSkills);
 checkAccess();
 </script>
 </body>
